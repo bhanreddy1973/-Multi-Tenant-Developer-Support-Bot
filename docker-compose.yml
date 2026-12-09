@@ -2,8 +2,12 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.12.4
     ports: ["6333:6333"]
-    volumes: ["./.qdrant:/qdrant/storage"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+  # Kept so existing compose config is not removed. The bot uses NVIDIA NIM, not this service.
   ollama:
     image: ollama/ollama:latest
     ports: ["11434:11434"]
     volumes: ["./.ollama:/root/.ollama"]
+
+volumes:
+  qdrant_data:

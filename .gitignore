@@ -1,7 +1,10 @@
 .venv/
 __pycache__/
 .env
+.tools/
+.index/
 .qdrant/
+.qdrant-initialized
 .ollama/
 .lancedb/
 .chroma/
