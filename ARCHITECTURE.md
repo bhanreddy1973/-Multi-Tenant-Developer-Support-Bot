@@ -15,7 +15,7 @@ One FastAPI process (`app/main.py`) serves the graded chat contract. NVIDIA NIM 
 | User asks to escalate | `workflow` | `create_ticket` only after an explicit yes |
 | Unknown tenant | `refuse` | none |
 
-Session state is an in-memory dict keyed by `session_id`: history, last key id, what the bot is waiting for, and `pending_action`.
+Session state is an in-memory dict keyed by `session_id`, **bound to the opening `context.tenant_id`** (and optional `customer_id`). Reusing the same `session_id` with another tenant returns `route=refuse` and drops the session so history and `pending_action` cannot cross accounts.
 
 ## Tenant filter
 
@@ -27,7 +27,7 @@ Every dense query uses a Qdrant payload filter, `tenant_id` in `{public, context
 
 ## Retrieval
 
-Ingest chunks Markdown by heading and Slack by message, with `tenant_id` on every point. Dense search (BGE via FastEmbed) and BM25 are fused with reciprocal rank fusion, then a BGE cross-encoder reranks when that model is available. If the reranker cannot be loaded, the fused order is returned so search still works.
+Ingest chunks Markdown by heading and Slack by message, with full `text` in each Qdrant payload. Dense hits hydrate from those payloads (not from a required local file). BM25 rebuilds from `.index/chunks.json` when present, otherwise scrolls authorized payloads from Qdrant. RRF fuses dense and sparse lists; BGE rerank runs when enabled and loads successfully (status is logged).
 
 ## Why this shape
 
