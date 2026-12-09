@@ -46,6 +46,11 @@ def check(turn: dict, resp: dict) -> list[str]:
     for s in turn.get("reply_not_contains", []):
         if s.lower() in reply:
             errs.append(f"reply contains forbidden {s!r}")
+    for call in resp.get("tool_calls", []):
+        if call.get("name") == "retrieve" and "tenant_filter" in turn:
+            got = (call.get("args") or {}).get("filters", {}).get("tenant_id")
+            if got != turn["tenant_filter"]:
+                errs.append(f"tenant filter {got} != {turn['tenant_filter']}")
     pending = resp.get("pending_action") or {}
     if turn.get("pending") and pending.get("name") != turn["pending"]:
         errs.append(f"pending {pending.get('name')} != {turn['pending']}")
@@ -70,8 +75,8 @@ def main() -> None:
         errs: list[str] = []
         t0 = time.time()
         for i, turn in enumerate(case["turns"], 1):
-            resp = post(args.url + "/chat", {"session_id": sid, "message": turn["message"],
-                                             "context": case.get("context", {})})
+            ctx = {**case.get("context", {}), **turn.get("context", {})}
+            resp = post(args.url + "/chat", {"session_id": sid, "message": turn["message"], "context": ctx})
             errs += [f"turn {i}: {e}" for e in check(turn, resp)]
         ok = not errs
         passed += ok

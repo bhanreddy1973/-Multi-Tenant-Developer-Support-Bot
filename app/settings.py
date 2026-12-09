@@ -17,6 +17,8 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or None
 MOCK_API_URL = os.getenv("MOCK_API_URL", "http://localhost:9000")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-base-en-v1.5")
 COLLECTION = os.getenv("QDRANT_COLLECTION", "relaypoint_support")
+RERANK_MODEL = os.getenv("RERANK_MODEL", "BAAI/bge-reranker-base")
+RERANK_ENABLED = os.getenv("RERANK_ENABLED", "true").lower() in {"1", "true", "yes", "on"}
 
 DATA = ROOT / "data"
 CORPUS_PATH = ROOT / ".index" / "chunks.json"

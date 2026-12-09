@@ -1,6 +1,7 @@
 """Index public docs and per-tenant files into Qdrant.  uv run python -m app.rag.ingest"""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import uuid
@@ -26,6 +27,7 @@ def _chunks_md(path: Path, tenant_id: str, doc_type: str) -> list[dict]:
             "source": path.name,
             "doc_type": doc_type,
             "section": first[:180],
+            "page": None,
             "date": "",
             "text": part,
         })
@@ -44,6 +46,7 @@ def _chunks_slack(path: Path, tenant_id: str) -> list[dict]:
             "source": path.name,
             "doc_type": "slack",
             "section": channel,
+            "page": None,
             "date": msg.get("date") or "",
             "text": text,
         })
@@ -71,34 +74,51 @@ def _embed(texts: list[str]):
     return list(model.embed(texts))
 
 
-def build() -> int:
+def _point_id(row: dict) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{row['tenant_id']}:{row['chunk_id']}"))
+
+
+def build(force_recreate: bool = False) -> int:
     rows = collect()
     if not rows:
         raise RuntimeError(f"no documents under {DATA}")
     vectors = _embed([row["text"] for row in rows])
     dim = len(vectors[0])
+    if dim != 768:
+        raise RuntimeError(f"expected 768-d embeddings from {EMBED_MODEL}, got {dim}")
+    print(f"embedding_dim={dim} chunks={len(rows)}", flush=True)
     c = client()
-    if c.collection_exists(COLLECTION):
+    if force_recreate and c.collection_exists(COLLECTION):
         c.delete_collection(COLLECTION)
-    c.create_collection(
-        collection_name=COLLECTION,
-        vectors_config=VectorParams(size=dim, distance=Distance.COSINE),
-    )
-    c.create_payload_index(COLLECTION, "tenant_id", field_schema=PayloadSchemaType.KEYWORD)
-    points = []
-    for row, vector in zip(rows, vectors):
-        points.append(PointStruct(
-            id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{row['tenant_id']}:{row['chunk_id']}")),
+    if not c.collection_exists(COLLECTION):
+        c.create_collection(
+            collection_name=COLLECTION,
+            vectors_config=VectorParams(size=dim, distance=Distance.COSINE),
+        )
+    try:
+        c.create_payload_index(COLLECTION, "tenant_id", field_schema=PayloadSchemaType.KEYWORD)
+    except Exception:
+        pass
+    points = [
+        PointStruct(
+            id=_point_id(row),
             vector=[float(x) for x in vector],
             payload=row,
-        ))
-    c.upsert(COLLECTION, points=points)
+        )
+        for row, vector in zip(rows, vectors)
+    ]
+    batch = 64
+    for start in range(0, len(points), batch):
+        c.upsert(COLLECTION, points=points[start : start + batch])
     save_corpus(rows)
     return len(rows)
 
 
 def main() -> None:
-    count = build()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force-recreate", action="store_true", help="Delete and recreate the Qdrant collection")
+    args = ap.parse_args()
+    count = build(force_recreate=args.force_recreate)
     print(f"indexed {count} chunks into {COLLECTION} ({EMBED_MODEL})")
 
 

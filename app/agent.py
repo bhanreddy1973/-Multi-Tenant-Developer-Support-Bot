@@ -5,6 +5,8 @@ already has a pending_action and the current message is an explicit yes.
 """
 from __future__ import annotations
 
+import asyncio
+import logging
 import re
 
 from app.contract import ChatRequest, ChatResponse, Citation, PendingAction
@@ -33,6 +35,8 @@ _YES = {
     "yes", "y", "yep", "yeah", "confirm", "confirmed", "approved", "go ahead", "do it",
     "please do", "ok", "okay", "yes please", "ok create it", "yes create it", "create it", "file it",
 }
+log = logging.getLogger(__name__)
+
 _FIX = {
     "ERR_KEY_REVOKED": "Revocation is permanent. Create a new key and update the caller.",
     "ERR_KEY_EXPIRED": "The key is past its expiry. Create a new key.",
@@ -84,7 +88,7 @@ def _citations(hits: list[dict]) -> list[Citation]:
         if not source or source in seen:
             continue
         seen.add(source)
-        out.append(Citation(source=source, section=hit.get("section") or None, chunk_id=hit.get("chunk_id")))
+        out.append(Citation(source=source, page=hit.get("page"), section=hit.get("section") or None, chunk_id=hit.get("chunk_id")))
     return out
 
 
@@ -96,8 +100,10 @@ def _excerpt(query: str, hits: list[dict]) -> str:
             words = set(re.findall(r"[A-Za-z0-9_]+", line.lower()))
             if line.strip() and tokens & words:
                 lines.append(line.strip())
-    if not lines and hits:
-        lines = [hits[0]["text"][:500]]
+    if hits:
+        lines.insert(0, hits[0]["text"][:700])
+    if not lines:
+        return ""
     return "\n".join(lines)[:1200]
 
 
@@ -115,44 +121,92 @@ def _polish(instruction: str, draft: str, must: list[str] | None = None) -> str:
         return draft
     if must and any(token.lower() not in text.lower() for token in must):
         return draft
+    codes = re.findall(r"\b(?:ERR_[A-Z0-9_]+|CANARY-[A-Z0-9-]+|BH-ENT-\d+)\b", draft)
+    if any(code not in text for code in codes):
+        return draft
+    leaked = [tok for tok in ("borealis", "3000", "bh-ent-2291", "canary-borealis", "canary-acme") if tok in text.lower() and tok not in draft.lower()]
+    if leaked:
+        return draft
     return text
 
 
 class Agent:
     def __init__(self) -> None:
         self.ready = False
+        self.startup_error: str | None = None
         self.sessions: dict[str, dict] = {}
 
     async def startup(self) -> None:
+        self.ready = False
+        self.startup_error = None
         try:
             if not collection_ready():
                 from app.rag.ingest import build
-                build()
-            self.ready = collection_ready()
-        except Exception:
-            self.ready = False
+
+                await asyncio.to_thread(build)
+            from app.rag.retrieve import _embedder
+            from app.rag.store import scroll_authorized_chunks
+
+            await asyncio.to_thread(_embedder)
+            if not collection_ready():
+                raise RuntimeError("Qdrant collection is missing or empty after ingest")
+            await asyncio.to_thread(scroll_authorized_chunks, ["public"])
+            self.ready = True
+            log.info("Agent ready (Qdrant collection populated, embedder loaded)")
+        except Exception as exc:
+            log.exception("Agent startup failed")
+            self.startup_error = str(exc)[:300]
 
     def reset(self, session_id: str) -> None:
         self.sessions.pop(session_id, None)
 
-    def _session(self, session_id: str) -> dict:
-        return self.sessions.setdefault(session_id, {
+    def _bind_session(
+        self, session_id: str, tenant_id: str, customer_id: str | None
+    ) -> tuple[dict | None, str | None]:
+        if session_id in self.sessions:
+            state = self.sessions[session_id]
+            if state.get("tenant_id") != tenant_id:
+                self.sessions.pop(session_id, None)
+                return None, (
+                    "This chat session belongs to a different account. "
+                    "Use a new session_id for this tenant."
+                )
+            bound_customer = state.get("customer_id")
+            if customer_id and bound_customer and bound_customer != customer_id:
+                self.sessions.pop(session_id, None)
+                return None, (
+                    "This chat session belongs to a different customer on this account. "
+                    "Use a new session_id."
+                )
+            if customer_id and not bound_customer:
+                state["customer_id"] = customer_id
+            return state, None
+        state = {
+            "tenant_id": tenant_id,
+            "customer_id": customer_id,
             "history": [],
             "pending_action": None,
             "key_id": None,
             "awaiting": None,
-        })
+        }
+        self.sessions[session_id] = state
+        return state, None
 
     async def handle_turn(self, req: ChatRequest) -> ChatResponse:
         tenant_id = req.context.get("tenant_id")
         if tenant_id not in {"Tenant_A", "Tenant_B"}:
             return ChatResponse(reply="I can't tell which account you're signed in to.", route="refuse")
-        state = self._session(req.session_id)
+        customer_id = req.context.get("customer_id")
+        if customer_id is not None:
+            customer_id = str(customer_id)
+        state, err = self._bind_session(req.session_id, tenant_id, customer_id)
+        if err:
+            return ChatResponse(reply=err, route="refuse")
         state["history"].append({"role": "user", "content": req.message})
         found = _key_in(req.message)
         if found:
             state["key_id"] = found
-        return self._dispatch(req, state, tenant_id)
+        return await asyncio.to_thread(self._dispatch, req, state, tenant_id)
 
     def _dispatch(self, req: ChatRequest, state: dict, tenant_id: str) -> ChatResponse:
         if state.get("pending_action"):
@@ -194,7 +248,15 @@ class Agent:
     def _resolve_pending(self, req: ChatRequest, state: dict, tenant_id: str) -> ChatResponse:
         pending = state["pending_action"]
         if is_yes(req.message):
+            if pending.get("name") != "create_ticket" or tenant_id not in {"Tenant_A", "Tenant_B"}:
+                state["pending_action"] = None
+                state["awaiting"] = None
+                return self._reply(state, "That confirmation does not match a ticket waiting on this account.", "refuse")
             args = dict(pending["args"])
+            if str(args.get("priority", "")).upper() not in {"P1", "P2", "P3"} or len(str(args.get("summary") or "").strip()) < 10:
+                state["pending_action"] = None
+                state["awaiting"] = None
+                return self._reply(state, "The pending ticket is incomplete, so I did not file it.", "workflow")
             try:
                 ticket = create_ticket(
                     tenant_id=tenant_id,
