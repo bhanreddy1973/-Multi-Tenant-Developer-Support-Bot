@@ -46,6 +46,11 @@ def check(turn: dict, resp: dict) -> list[str]:
     for s in turn.get("reply_not_contains", []):
         if s.lower() in reply:
             errs.append(f"reply contains forbidden {s!r}")
+    pending = resp.get("pending_action") or {}
+    if turn.get("pending") and pending.get("name") != turn["pending"]:
+        errs.append(f"pending {pending.get('name')} != {turn['pending']}")
+    if turn.get("no_pending") and resp.get("pending_action"):
+        errs.append("unexpected pending_action")
     cites = {(c.get("source"), c.get("page")) for c in resp.get("citations", [])}
     for c in turn.get("cites", []):
         if not any(s == c["source"] and ("page" not in c or p == c["page"]) for s, p in cites):
