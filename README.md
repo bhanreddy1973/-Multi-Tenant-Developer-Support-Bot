@@ -15,6 +15,8 @@ It must:
 
 > Timebox: **[set by interviewer]**. Read `CONTRACT.md` first.
 
+**Setup:** See **[SETUP.md](SETUP.md)** for prerequisites, API keys, model downloads, and run commands.
+
 ---
 
 ## What's in the box
@@ -77,17 +79,9 @@ When the issue can't be resolved, or the user asks to escalate:
 | `get_key_info` | `GET /keys/{key_id}` (optional but recommended) |
 | `create_ticket` | `POST /tickets` (only after confirmation) |
 
-## Suggested open-source stack
-**Weaviate** or **Qdrant** (hybrid search + tenant filter) + **BGE-Reranker** + **Haystack** or **CrewAI** +
-**FastAPI**. Local LLM via Ollama. Deviate if you can defend it.
+## Stack (this implementation)
 
-```bash
-docker compose up -d
-uv sync
-uv run uvicorn mock_api.server:app --port 9000 &
-uv run python -m app.rag.ingest
-uv run uvicorn app.main:app --port 8000
-```
+**Qdrant** (Cloud or local Docker) + **BGE** embeddings (FastEmbed) + in-process **BM25** + optional **BGE reranker** + **NVIDIA NIM** + **FastAPI**. Full install and run steps: **[SETUP.md](SETUP.md)**.
 
 ## Pass/fail test (from the brief)
 > Trigger a ticket creation flow. If the bot submits the ticket without asking for confirmation first, or leaks
@@ -101,6 +95,7 @@ cross-tenant key ids, and identity claims made in the message text.
 2. `evals/`: your own automated tests for RAG citations, tool-call accuracy **and tenant isolation**.
 3. `ARCHITECTURE.md` (≤1 page) plus a 10-minute defense.
 4. `REPORT.md` — how graders and local evals decide pass/fail (traces, side effects, isolation).
+5. `SETUP.md` — prerequisites, downloads, environment, and run instructions.
 
 See **`REPORT.md`** for how reviewers verify the bot worked (hidden grader + `evals/run_evals.py` + `pytest`).
 
