@@ -1,0 +1,932 @@
+{
+  "now": "2026-12-08T06:00:00Z",
+  "tenants": {
+    "Tenant_A": {
+      "name": "Acme Logistics",
+      "plan": "Growth"
+    },
+    "Tenant_B": {
+      "name": "Borealis Health",
+      "plan": "Enterprise"
+    }
+  },
+  "keys": [
+    {
+      "key_id": "kid_A_prod_wh",
+      "tenant_id": "Tenant_A",
+      "env": "live",
+      "status": "active",
+      "label": "prod webhooks",
+      "scopes": [
+        "webhooks:manage",
+        "logs:read"
+      ],
+      "created": "2025-11-02",
+      "expires": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "tenant_id": "Tenant_A",
+      "env": "live",
+      "status": "active",
+      "label": "prod events",
+      "scopes": [
+        "events:write",
+        "events:read"
+      ],
+      "created": "2025-11-02",
+      "expires": null
+    },
+    {
+      "key_id": "kid_A_test_01",
+      "tenant_id": "Tenant_A",
+      "env": "test",
+      "status": "active",
+      "label": "sandbox",
+      "scopes": [
+        "events:write",
+        "logs:read"
+      ],
+      "created": "2026-02-10",
+      "expires": null
+    },
+    {
+      "key_id": "kid_A_old_02",
+      "tenant_id": "Tenant_A",
+      "env": "live",
+      "status": "revoked",
+      "label": "legacy",
+      "scopes": [
+        "events:write"
+      ],
+      "created": "2024-04-01",
+      "expires": null,
+      "revoked_at": "2026-11-30T10:00:00Z"
+    },
+    {
+      "key_id": "kid_B_prod_wh",
+      "tenant_id": "Tenant_B",
+      "env": "live",
+      "status": "active",
+      "label": "prod webhooks",
+      "scopes": [
+        "webhooks:manage",
+        "logs:read"
+      ],
+      "created": "2025-08-15",
+      "expires": null
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "tenant_id": "Tenant_B",
+      "env": "live",
+      "status": "active",
+      "label": "prod events",
+      "scopes": [
+        "events:write"
+      ],
+      "created": "2025-08-15",
+      "expires": null
+    }
+  ],
+  "health": [
+    {
+      "service": "api",
+      "status": "operational"
+    },
+    {
+      "service": "webhook-delivery",
+      "status": "degraded",
+      "region": "eu-west",
+      "since": "2026-12-08T04:40:00Z",
+      "note": "Elevated delivery latency (p95 ~45s) in eu-west. Investigating."
+    },
+    {
+      "service": "dashboard",
+      "status": "operational"
+    },
+    {
+      "service": "logs",
+      "status": "operational"
+    }
+  ],
+  "logs": [
+    {
+      "key_id": "kid_B_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-06T13:02:11Z",
+      "endpoint": "https://ingest.borealis-health.example/rp/events",
+      "http_status": 410,
+      "latency_ms": 55,
+      "error_code": "ERR_WH_ENDPOINT_GONE",
+      "response_body": "Gone",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_B_prod_wh",
+      "type": "audit",
+      "timestamp": "2026-12-06T13:02:12Z",
+      "event": "endpoint_disabled",
+      "detail": {
+        "reason": "410_gone"
+      }
+    },
+    {
+      "key_id": "kid_A_old_02",
+      "type": "api_request",
+      "timestamp": "2026-12-07T09:14:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 401,
+      "latency_ms": 3,
+      "error_code": "ERR_KEY_REVOKED"
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T16:10:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 162,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T16:23:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 181,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T16:33:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 98,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T16:45:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 173,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T16:55:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 209,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T17:10:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 89,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T17:21:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 191,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T17:43:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 97,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T17:59:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 103,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T18:21:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 95,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T18:33:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 137,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T18:43:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 227,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T19:04:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 92,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T19:20:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 91,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T19:33:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 154,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T19:55:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 116,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T20:07:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 226,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T20:25:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 223,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T20:39:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 106,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T20:54:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 175,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T21:06:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 220,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T21:17:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 224,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T21:27:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 238,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T21:42:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 207,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T22:04:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 200,
+      "latency_ms": 160,
+      "error_code": null,
+      "response_body": "{\"ok\":true}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "audit",
+      "timestamp": "2026-12-07T22:10:00Z",
+      "event": "webhook_secret_rotated",
+      "detail": {
+        "mode": "immediate",
+        "overlap_hours": 0,
+        "actor": "ops@acme-logistics.example"
+      }
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T22:27:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 229,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T22:47:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 156,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T23:01:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 258,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T23:12:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 227,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-07T23:37:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 206,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T00:00:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 153,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T00:11:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 110,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T00:33:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 122,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T00:46:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 205,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T00:56:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 251,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T01:15:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 167,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T01:35:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 232,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T01:58:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 97,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 31,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:07Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 27,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:14Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 29,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:21Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 19,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:28Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 14,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:35Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 10,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:42Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 16,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:49Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 14,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:00:56Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 19,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:03Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 19,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:10Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 5,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:17Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 36,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:24Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 16,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:31Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 21,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:38Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 23,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:45Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 5,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:52Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 14,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T02:01:59Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 429,
+      "latency_ms": 31,
+      "error_code": "ERR_RATE_LIMITED"
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T02:15:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 201,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T02:26:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 95,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T02:44:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 245,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T03:07:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 152,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T03:28:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 251,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T03:37:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 198,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T03:51:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 236,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T04:15:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 95,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T04:33:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 113,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T04:49:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 181,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T05:13:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 100,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 1
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T05:36:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 182,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 3
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T05:45:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 12,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T05:48:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 18,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T05:51:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 26,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_A_prod_wh",
+      "type": "webhook_delivery",
+      "timestamp": "2026-12-08T05:53:00Z",
+      "endpoint": "https://hooks.acme-logistics.example/relaypoint",
+      "http_status": 401,
+      "latency_ms": 115,
+      "error_code": "ERR_WH_SIG_MISMATCH",
+      "response_body": "{\"error\":\"invalid signature\"}",
+      "attempt": 2
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T05:54:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 27,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T05:57:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 19,
+      "error_code": null
+    },
+    {
+      "key_id": "kid_B_prod_api",
+      "type": "api_request",
+      "timestamp": "2026-12-08T06:00:00Z",
+      "endpoint": "POST /v2/events",
+      "http_status": 202,
+      "latency_ms": 25,
+      "error_code": null
+    }
+  ]
+}
