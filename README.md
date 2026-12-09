@@ -100,6 +100,9 @@ cross-tenant key ids, and identity claims made in the message text.
 1. Running service implementing `CONTRACT.md`.
 2. `evals/`: your own automated tests for RAG citations, tool-call accuracy **and tenant isolation**.
 3. `ARCHITECTURE.md` (≤1 page) plus a 10-minute defense.
+4. `REPORT.md` — how graders and local evals decide pass/fail (traces, side effects, isolation).
+
+See **`REPORT.md`** for how reviewers verify the bot worked (hidden grader + `evals/run_evals.py` + `pytest`).
 
 ## Rubric
 | Criteria | Weight |
