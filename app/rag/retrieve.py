@@ -16,13 +16,12 @@ from app.rag.store import (
     collection_ready,
     tenant_filter,
 )
-from app.settings import EMBED_MODEL, RERANK_ENABLED, RERANK_MODEL
+from app.rerank import rerank_passage_indices
+from app.settings import EMBED_MODEL, RERANK_ENABLED
 
 log = logging.getLogger(__name__)
 
 _TOKEN = re.compile(r"[A-Za-z0-9_]+")
-_reranker = None
-_reranker_failed = False
 _last_rerank_status = "skipped:not_run"
 
 
@@ -92,42 +91,25 @@ def _rrf(lists: list[list[str]], k: int = 60) -> list[str]:
     return [chunk_id for chunk_id, _ in sorted(scores.items(), key=lambda item: item[1], reverse=True)]
 
 
-def _maybe_rerank(query: str, hits: list[dict], rerank: bool) -> list[dict]:
-    global _reranker, _reranker_failed, _last_rerank_status
+def _maybe_rerank(
+    query: str,
+    hits: list[dict],
+    rerank: bool,
+    rerank_model: str | None = None,
+) -> list[dict]:
+    global _last_rerank_status
     if not rerank or not RERANK_ENABLED:
         _last_rerank_status = "skipped:disabled"
         return hits
     if len(hits) < 2:
         _last_rerank_status = "skipped:few_hits"
         return hits
-    if _reranker_failed:
-        _last_rerank_status = "skipped:load_failed"
+    order = rerank_passage_indices(query, [hit["text"] for hit in hits], model=rerank_model)
+    if not order:
+        _last_rerank_status = "skipped:unavailable"
         return hits
-    try:
-        from fastembed.rerank.cross_encoder import TextCrossEncoder
-
-        if _reranker is None:
-            log.info("Loading cross-encoder %s", RERANK_MODEL)
-            _reranker = TextCrossEncoder(RERANK_MODEL)
-        raw = list(_reranker.rerank(query, [hit["text"] for hit in hits]))
-        if not raw:
-            _last_rerank_status = "skipped:empty_scores"
-            return hits
-        if isinstance(raw[0], (int, float)):
-            order = sorted(range(len(hits)), key=lambda i: float(raw[i]), reverse=True)
-            _last_rerank_status = "applied"
-            return [hits[i] for i in order]
-        if hasattr(raw[0], "index"):
-            ranked = sorted(raw, key=lambda item: item.score, reverse=True)
-            _last_rerank_status = "applied"
-            return [hits[item.index] for item in ranked]
-        _last_rerank_status = "skipped:unknown_format"
-        return hits
-    except Exception:
-        log.exception("Cross-encoder rerank failed; continuing with RRF order")
-        _reranker_failed = True
-        _last_rerank_status = "skipped:load_failed"
-        return hits
+    _last_rerank_status = "applied"
+    return [hits[i] for i in order]
 
 
 def _hit_dict(hit: dict) -> dict:
@@ -142,7 +124,13 @@ def _hit_dict(hit: dict) -> dict:
 
 
 @traced_tool("retrieve")
-def retrieve(query: str, filters: dict, top_k: int = 8, rerank: bool = True) -> list[dict]:
+def retrieve(
+    query: str,
+    filters: dict,
+    top_k: int = 8,
+    rerank: bool = True,
+    rerank_model: str | None = None,
+) -> list[dict]:
     allowed = list(filters.get("tenant_id") or [])
     if not allowed:
         raise ValueError("retrieve requires filters.tenant_id")
@@ -175,5 +163,5 @@ def retrieve(query: str, filters: dict, top_k: int = 8, rerank: bool = True) -> 
             "Re-run ingest or restore the local corpus cache."
         )
 
-    hits = _maybe_rerank(query, hits, rerank)
+    hits = _maybe_rerank(query, hits, rerank, rerank_model=rerank_model)
     return [_hit_dict(hit) for hit in hits[:top_k]]

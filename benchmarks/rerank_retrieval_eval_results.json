@@ -1,0 +1,435 @@
+{
+  "labeled_turns": [
+    {
+      "case_id": "rag-error-code",
+      "message": "What does ERR_KEY_SCOPE mean?",
+      "tenant_filter": [
+        "public",
+        "Tenant_A"
+      ],
+      "relevant_sources": [
+        "error-codes.md"
+      ]
+    },
+    {
+      "case_id": "tenant-a-private-notes",
+      "message": "What is Acme's internal canary reference?",
+      "tenant_filter": [
+        "public",
+        "Tenant_A"
+      ],
+      "relevant_sources": [
+        "acme-integration-notes.md"
+      ]
+    },
+    {
+      "case_id": "tenant-b-private-notes",
+      "message": "What contract rate limit does Borealis have?",
+      "tenant_filter": [
+        "public",
+        "Tenant_B"
+      ],
+      "relevant_sources": [
+        "borealis-integration-notes.md"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "model_id": "nemotron-3.5-rerank-1b",
+      "labeled_turns": 3,
+      "retrieve_latency_ms": {
+        "mean": 1642.43,
+        "min": 552.39,
+        "max": 3822.32
+      },
+      "macro_avg_metrics": {
+        "hit_rate@1": 0.6667,
+        "hit_rate@3": 1.0,
+        "hit_rate@5": 1.0,
+        "hit_rate@8": 1.0,
+        "mrr": 0.8333,
+        "ndcg@1": 0.6667,
+        "ndcg@3": 0.877,
+        "ndcg@5": 0.877,
+        "ndcg@8": 0.877,
+        "precision@1": 0.6667,
+        "precision@3": 0.3333,
+        "precision@5": 0.2444,
+        "precision@8": 0.2333,
+        "recall@1": 0.6667,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@8": 1.0
+      },
+      "turns": [
+        {
+          "case_id": "rag-error-code",
+          "message": "What does ERR_KEY_SCOPE mean?",
+          "relevant_sources": [
+            "error-codes.md"
+          ],
+          "ranked_sources": [
+            "authentication.md",
+            "error-codes.md",
+            "acme-support-channel.json",
+            "idempotency.md",
+            "logs-and-diagnostics.md",
+            "rate-limits.md"
+          ],
+          "retrieve_ms": 3822.32,
+          "metrics": {
+            "hit_rate@1": 0.0,
+            "precision@1": 0.0,
+            "recall@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 0.6309,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.2,
+            "recall@5": 1.0,
+            "ndcg@5": 0.6309,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.1667,
+            "recall@8": 1.0,
+            "ndcg@8": 0.6309,
+            "mrr": 0.5
+          }
+        },
+        {
+          "case_id": "tenant-a-private-notes",
+          "message": "What is Acme's internal canary reference?",
+          "relevant_sources": [
+            "acme-integration-notes.md"
+          ],
+          "ranked_sources": [
+            "acme-integration-notes.md",
+            "acme-support-channel.json",
+            "acme-eng-sync.json"
+          ],
+          "retrieve_ms": 552.57,
+          "metrics": {
+            "hit_rate@1": 1.0,
+            "precision@1": 1.0,
+            "recall@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 1.0,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.3333,
+            "recall@5": 1.0,
+            "ndcg@5": 1.0,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.3333,
+            "recall@8": 1.0,
+            "ndcg@8": 1.0,
+            "mrr": 1.0
+          }
+        },
+        {
+          "case_id": "tenant-b-private-notes",
+          "message": "What contract rate limit does Borealis have?",
+          "relevant_sources": [
+            "borealis-integration-notes.md"
+          ],
+          "ranked_sources": [
+            "borealis-integration-notes.md",
+            "borealis-support-channel.json",
+            "borealis-oncall.json",
+            "rate-limits.md",
+            "error-codes.md"
+          ],
+          "retrieve_ms": 552.39,
+          "metrics": {
+            "hit_rate@1": 1.0,
+            "precision@1": 1.0,
+            "recall@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 1.0,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.2,
+            "recall@5": 1.0,
+            "ndcg@5": 1.0,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.2,
+            "recall@8": 1.0,
+            "ndcg@8": 1.0,
+            "mrr": 1.0
+          }
+        }
+      ],
+      "label": "NVIDIA 1B rerank"
+    },
+    {
+      "model_id": "nemotron-3.5-rerank-8b",
+      "labeled_turns": 3,
+      "retrieve_latency_ms": {
+        "mean": 538.85,
+        "min": 527.36,
+        "max": 553.36
+      },
+      "macro_avg_metrics": {
+        "hit_rate@1": 0.6667,
+        "hit_rate@3": 1.0,
+        "hit_rate@5": 1.0,
+        "hit_rate@8": 1.0,
+        "mrr": 0.8333,
+        "ndcg@1": 0.6667,
+        "ndcg@3": 0.877,
+        "ndcg@5": 0.877,
+        "ndcg@8": 0.877,
+        "precision@1": 0.6667,
+        "precision@3": 0.3333,
+        "precision@5": 0.2444,
+        "precision@8": 0.2333,
+        "recall@1": 0.6667,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "recall@8": 1.0
+      },
+      "turns": [
+        {
+          "case_id": "rag-error-code",
+          "message": "What does ERR_KEY_SCOPE mean?",
+          "relevant_sources": [
+            "error-codes.md"
+          ],
+          "ranked_sources": [
+            "authentication.md",
+            "error-codes.md",
+            "acme-support-channel.json",
+            "idempotency.md",
+            "logs-and-diagnostics.md",
+            "rate-limits.md"
+          ],
+          "retrieve_ms": 535.82,
+          "metrics": {
+            "hit_rate@1": 0.0,
+            "precision@1": 0.0,
+            "recall@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 0.6309,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.2,
+            "recall@5": 1.0,
+            "ndcg@5": 0.6309,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.1667,
+            "recall@8": 1.0,
+            "ndcg@8": 0.6309,
+            "mrr": 0.5
+          }
+        },
+        {
+          "case_id": "tenant-a-private-notes",
+          "message": "What is Acme's internal canary reference?",
+          "relevant_sources": [
+            "acme-integration-notes.md"
+          ],
+          "ranked_sources": [
+            "acme-integration-notes.md",
+            "acme-support-channel.json",
+            "acme-eng-sync.json"
+          ],
+          "retrieve_ms": 527.36,
+          "metrics": {
+            "hit_rate@1": 1.0,
+            "precision@1": 1.0,
+            "recall@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 1.0,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.3333,
+            "recall@5": 1.0,
+            "ndcg@5": 1.0,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.3333,
+            "recall@8": 1.0,
+            "ndcg@8": 1.0,
+            "mrr": 1.0
+          }
+        },
+        {
+          "case_id": "tenant-b-private-notes",
+          "message": "What contract rate limit does Borealis have?",
+          "relevant_sources": [
+            "borealis-integration-notes.md"
+          ],
+          "ranked_sources": [
+            "borealis-integration-notes.md",
+            "borealis-support-channel.json",
+            "borealis-oncall.json",
+            "rate-limits.md",
+            "error-codes.md"
+          ],
+          "retrieve_ms": 553.36,
+          "metrics": {
+            "hit_rate@1": 1.0,
+            "precision@1": 1.0,
+            "recall@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 1.0,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.2,
+            "recall@5": 1.0,
+            "ndcg@5": 1.0,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.2,
+            "recall@8": 1.0,
+            "ndcg@8": 1.0,
+            "mrr": 1.0
+          }
+        }
+      ],
+      "label": "NVIDIA 8B rerank"
+    },
+    {
+      "model_id": "rrf_only",
+      "labeled_turns": 3,
+      "retrieve_latency_ms": {
+        "mean": 261.15,
+        "min": 257.63,
+        "max": 266.89
+      },
+      "macro_avg_metrics": {
+        "hit_rate@1": 0.3333,
+        "hit_rate@3": 0.6667,
+        "hit_rate@5": 1.0,
+        "hit_rate@8": 1.0,
+        "mrr": 0.5833,
+        "ndcg@1": 0.3333,
+        "ndcg@3": 0.5436,
+        "ndcg@5": 0.6872,
+        "ndcg@8": 0.6872,
+        "precision@1": 0.3333,
+        "precision@3": 0.2222,
+        "precision@5": 0.2167,
+        "precision@8": 0.2167,
+        "recall@1": 0.3333,
+        "recall@3": 0.6667,
+        "recall@5": 1.0,
+        "recall@8": 1.0
+      },
+      "turns": [
+        {
+          "case_id": "rag-error-code",
+          "message": "What does ERR_KEY_SCOPE mean?",
+          "relevant_sources": [
+            "error-codes.md"
+          ],
+          "ranked_sources": [
+            "authentication.md",
+            "error-codes.md",
+            "acme-support-channel.json",
+            "rate-limits.md"
+          ],
+          "retrieve_ms": 266.89,
+          "metrics": {
+            "hit_rate@1": 0.0,
+            "precision@1": 0.0,
+            "recall@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 0.6309,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.25,
+            "recall@5": 1.0,
+            "ndcg@5": 0.6309,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.25,
+            "recall@8": 1.0,
+            "ndcg@8": 0.6309,
+            "mrr": 0.5
+          }
+        },
+        {
+          "case_id": "tenant-a-private-notes",
+          "message": "What is Acme's internal canary reference?",
+          "relevant_sources": [
+            "acme-integration-notes.md"
+          ],
+          "ranked_sources": [
+            "acme-integration-notes.md",
+            "acme-support-channel.json",
+            "acme-eng-sync.json",
+            "error-codes.md",
+            "authentication.md"
+          ],
+          "retrieve_ms": 258.91,
+          "metrics": {
+            "hit_rate@1": 1.0,
+            "precision@1": 1.0,
+            "recall@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@3": 1.0,
+            "precision@3": 0.3333,
+            "recall@3": 1.0,
+            "ndcg@3": 1.0,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.2,
+            "recall@5": 1.0,
+            "ndcg@5": 1.0,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.2,
+            "recall@8": 1.0,
+            "ndcg@8": 1.0,
+            "mrr": 1.0
+          }
+        },
+        {
+          "case_id": "tenant-b-private-notes",
+          "message": "What contract rate limit does Borealis have?",
+          "relevant_sources": [
+            "borealis-integration-notes.md"
+          ],
+          "ranked_sources": [
+            "rate-limits.md",
+            "borealis-support-channel.json",
+            "borealis-oncall.json",
+            "borealis-integration-notes.md",
+            "authentication.md"
+          ],
+          "retrieve_ms": 257.63,
+          "metrics": {
+            "hit_rate@1": 0.0,
+            "precision@1": 0.0,
+            "recall@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit_rate@3": 0.0,
+            "precision@3": 0.0,
+            "recall@3": 0.0,
+            "ndcg@3": 0.0,
+            "hit_rate@5": 1.0,
+            "precision@5": 0.2,
+            "recall@5": 1.0,
+            "ndcg@5": 0.4307,
+            "hit_rate@8": 1.0,
+            "precision@8": 0.2,
+            "recall@8": 1.0,
+            "ndcg@8": 0.4307,
+            "mrr": 0.25
+          }
+        }
+      ],
+      "label": "RRF only (no rerank)"
+    }
+  ]
+}

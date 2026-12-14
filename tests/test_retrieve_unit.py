@@ -45,7 +45,7 @@ def test_dense_hydrates_from_qdrant_payload():
             with patch("app.rag.retrieve._sparse", return_value=[]):
                 with patch("app.rag.retrieve.authorized_corpus", return_value=[]):
                     with patch("app.rag.retrieve.collection_ready", return_value=True):
-                        with patch("app.rag.retrieve._maybe_rerank", side_effect=lambda q, h, r: h):
+                        with patch("app.rag.retrieve._maybe_rerank", side_effect=lambda q, h, r, **kw: h):
                             hits = retrieve("ERR_KEY_SCOPE", {"tenant_id": ["public", "Tenant_A"]}, rerank=False)
     assert len(hits) == 1
     assert hits[0]["text"].startswith("ERR_KEY_SCOPE")
@@ -62,18 +62,12 @@ def test_hydration_failure_raises_when_rrf_has_missing_payload():
 
 
 def test_rerank_reorders_deterministically():
-    retrieve_mod._reranker_failed = False
-
-    class FakeEncoder:
-        def rerank(self, query, docs):
-            return [0.1, 0.95]
-
-    retrieve_mod._reranker = FakeEncoder()
     hits = [
         _row("1", "public", "unrelated text about webhooks"),
         _row("2", "public", "ERR_WH_SIG_MISMATCH signature verification failure"),
     ]
     with patch("app.rag.retrieve.RERANK_ENABLED", True):
-        ordered = _maybe_rerank("ERR_WH_SIG_MISMATCH fix", hits, rerank=True)
+        with patch("app.rag.retrieve.rerank_passage_indices", return_value=[1, 0]):
+            ordered = _maybe_rerank("ERR_WH_SIG_MISMATCH fix", hits, rerank=True)
     assert ordered[0]["chunk_id"] == "2"
     assert retrieve_mod.last_rerank_status() == "applied"

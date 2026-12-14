@@ -96,6 +96,7 @@ cross-tenant key ids, and identity claims made in the message text.
 3. `ARCHITECTURE.md` (≤1 page) plus a 10-minute defense.
 4. `REPORT.md` — how graders and local evals decide pass/fail (traces, side effects, isolation).
 5. `SETUP.md` — prerequisites, downloads, environment, and run instructions.
+6. `SUBMISSION.md` — sample submission email and file guide for reviewers.
 
 See **`REPORT.md`** for how reviewers verify the bot worked (hidden grader + `evals/run_evals.py` + `pytest`).
 

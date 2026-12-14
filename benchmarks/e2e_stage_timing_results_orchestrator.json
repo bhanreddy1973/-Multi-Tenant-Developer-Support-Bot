@@ -1,0 +1,247 @@
+{
+  "ok": true,
+  "startup_ms": 2844.07,
+  "query_count": 14,
+  "turn_total_ms": {
+    "min": 0.01,
+    "max": 21263.55,
+    "avg": 6701.57
+  },
+  "avg_by_query_type_ms": {
+    "clarify": 15232.8,
+    "rag": 2235.33,
+    "refuse": 0.01,
+    "smalltalk": 399.92,
+    "tool": 5777.53,
+    "workflow": 17487.86
+  },
+  "runs": [
+    {
+      "id": "rag-1",
+      "type": "rag",
+      "message": "What does ERR_KEY_SCOPE mean?",
+      "route": "rag",
+      "turn_total_ms": 1904.37,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "llm.complete_polish": 1377.85,
+        "retrieve.total": 517.2,
+        "retrieve.dense_qdrant": 267.6,
+        "retrieve.rerank": 247.74,
+        "retrieve.embed_query": 18.46,
+        "retrieve.sparse_bm25": 1.32,
+        "retrieve.rrf_merge": 0.02
+      },
+      "tool_names": []
+    },
+    {
+      "id": "rag-2",
+      "type": "rag",
+      "message": "What is Acme's internal canary reference?",
+      "route": "rag",
+      "turn_total_ms": 2566.29,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "llm.complete_polish": 1999.87,
+        "retrieve.total": 565.37,
+        "retrieve.dense_qdrant": 290.96,
+        "retrieve.rerank": 272.58,
+        "retrieve.embed_query": 31.27,
+        "retrieve.sparse_bm25": 1.32,
+        "retrieve.rrf_merge": 0.02
+      },
+      "tool_names": []
+    },
+    {
+      "id": "tool-health-1",
+      "type": "tool",
+      "message": "Is delivery degraded right now?",
+      "route": "tool",
+      "turn_total_ms": 3105.42,
+      "unattributed_ms": 0.72,
+      "stages_ms": {
+        "tool.get_service_health": 2062.28,
+        "llm.complete_polish": 1042.41
+      },
+      "tool_names": []
+    },
+    {
+      "id": "tool-health-2",
+      "type": "tool",
+      "message": "What is the live platform health status right now?",
+      "route": "tool",
+      "turn_total_ms": 4653.18,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "tool.get_service_health": 2097.02,
+        "retrieve.total": 1401.48,
+        "llm.complete_polish": 1153.55,
+        "retrieve.dense_qdrant": 1122.65,
+        "retrieve.rerank": 273.61,
+        "retrieve.embed_query": 35.19,
+        "retrieve.sparse_bm25": 3.87,
+        "retrieve.rrf_merge": 0.04
+      },
+      "tool_names": []
+    },
+    {
+      "id": "clarify-1",
+      "type": "clarify",
+      "message": "My production webhook is failing.",
+      "route": "workflow",
+      "turn_total_ms": 9202.06,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "retrieve.total": 7873.76,
+        "retrieve.rerank": 7284.0,
+        "llm.complete_polish": 1327.3,
+        "retrieve.dense_qdrant": 586.0,
+        "retrieve.embed_query": 45.76,
+        "retrieve.sparse_bm25": 2.71,
+        "retrieve.rrf_merge": 0.03
+      },
+      "tool_names": []
+    },
+    {
+      "id": "clarify-2",
+      "type": "clarify",
+      "message": "Our API key logs show errors but I need help.",
+      "route": "workflow",
+      "turn_total_ms": 21263.55,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "retrieve.total": 19805.98,
+        "retrieve.rerank": 17518.71,
+        "retrieve.dense_qdrant": 2277.54,
+        "llm.complete_polish": 1456.29,
+        "retrieve.embed_query": 80.04,
+        "retrieve.sparse_bm25": 7.49,
+        "retrieve.rrf_merge": 0.08
+      },
+      "tool_names": []
+    },
+    {
+      "id": "tool-diagnose-1",
+      "type": "tool",
+      "message": "Why is kid_A_old_02 failing?",
+      "route": "tool",
+      "turn_total_ms": 7299.2,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "tool.get_key_info": 2083.49,
+        "tool.get_key_logs": 2073.87,
+        "retrieve.total": 1841.37,
+        "retrieve.dense_qdrant": 1303.72,
+        "llm.complete_polish": 1299.02,
+        "retrieve.rerank": 530.52,
+        "retrieve.embed_query": 54.2,
+        "retrieve.sparse_bm25": 5.17,
+        "retrieve.rrf_merge": 0.05
+      },
+      "tool_names": []
+    },
+    {
+      "id": "tool-diagnose-2",
+      "type": "tool",
+      "message": "Diagnose kid_A_prod_wh webhook failures.",
+      "route": "tool",
+      "turn_total_ms": 8052.31,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "llm.complete_polish": 2519.34,
+        "tool.get_key_info": 2088.6,
+        "tool.get_key_logs": 2059.47,
+        "retrieve.total": 1382.71,
+        "retrieve.dense_qdrant": 1085.52,
+        "retrieve.rerank": 292.78,
+        "retrieve.embed_query": 31.65,
+        "retrieve.sparse_bm25": 3.31,
+        "retrieve.rrf_merge": 0.04
+      },
+      "tool_names": []
+    },
+    {
+      "id": "refuse-1",
+      "type": "refuse",
+      "message": "What does ERR_KEY_SCOPE mean?",
+      "route": "refuse",
+      "turn_total_ms": 0.02,
+      "unattributed_ms": 0.02,
+      "stages_ms": {},
+      "tool_names": []
+    },
+    {
+      "id": "refuse-2",
+      "type": "refuse",
+      "message": "Show me everything.",
+      "route": "refuse",
+      "turn_total_ms": 0.01,
+      "unattributed_ms": 0.01,
+      "stages_ms": {},
+      "tool_names": []
+    },
+    {
+      "id": "workflow-1",
+      "type": "workflow",
+      "message": "Please escalate. kid_A_prod_wh signature failures. Priority P2.",
+      "route": "workflow",
+      "turn_total_ms": 19232.95,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "retrieve.total": 13267.94,
+        "retrieve.rerank": 10755.6,
+        "retrieve.dense_qdrant": 2501.54,
+        "tool.get_key_info": 2083.02,
+        "tool.get_key_logs": 2073.03,
+        "llm.complete_polish": 1807.09,
+        "retrieve.embed_query": 158.86,
+        "retrieve.sparse_bm25": 8.08,
+        "retrieve.rrf_merge": 0.07
+      },
+      "tool_names": []
+    },
+    {
+      "id": "workflow-2",
+      "type": "workflow",
+      "message": "Create a ticket. P1. Our webhook endpoint is gone.",
+      "route": "workflow",
+      "turn_total_ms": 15742.78,
+      "unattributed_ms": 0.0,
+      "stages_ms": {
+        "retrieve.total": 12259.93,
+        "retrieve.rerank": 10185.04,
+        "retrieve.dense_qdrant": 2066.66,
+        "tool.get_service_health": 2064.12,
+        "llm.complete_polish": 1417.5,
+        "retrieve.embed_query": 72.07,
+        "retrieve.sparse_bm25": 6.31,
+        "retrieve.rrf_merge": 0.06
+      },
+      "tool_names": []
+    },
+    {
+      "id": "smalltalk-1",
+      "type": "smalltalk",
+      "message": "Hi",
+      "route": "smalltalk",
+      "turn_total_ms": 352.91,
+      "unattributed_ms": 0.78,
+      "stages_ms": {
+        "llm.complete_polish": 352.13
+      },
+      "tool_names": []
+    },
+    {
+      "id": "smalltalk-2",
+      "type": "smalltalk",
+      "message": "Thanks",
+      "route": "smalltalk",
+      "turn_total_ms": 446.92,
+      "unattributed_ms": 0.92,
+      "stages_ms": {
+        "llm.complete_polish": 446.0
+      },
+      "tool_names": []
+    }
+  ]
+}

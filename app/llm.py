@@ -6,7 +6,13 @@ import httpx
 from app.settings import NVIDIA_API_KEY, NVIDIA_BASE_URL, NVIDIA_MODEL
 
 
-def complete(system: str, user: str, timeout: float = 25.0, max_tokens: int = 700) -> str:
+def complete(
+    system: str,
+    user: str,
+    timeout: float = 25.0,
+    max_tokens: int = 700,
+    model: str | None = None,
+) -> str:
     if not NVIDIA_API_KEY:
         return ""
     messages = [
@@ -14,7 +20,7 @@ def complete(system: str, user: str, timeout: float = 25.0, max_tokens: int = 70
         {"role": "user", "content": user},
     ]
     payload = {
-        "model": NVIDIA_MODEL,
+        "model": model or NVIDIA_MODEL,
         "messages": messages,
         "temperature": 0.1,
         "max_tokens": max_tokens,

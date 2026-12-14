@@ -13,13 +13,21 @@ from app.contract import ChatRequest, ChatResponse, Citation, PendingAction
 from app.llm import complete
 from app.rag.retrieve import retrieve
 from app.rag.store import collection_ready
+from app.settings import USE_ORCHESTRATOR
+from app.ticket_schema import draft_summary, empty_draft
+from app.error_context import doc_hits_for_error_codes
+from app.isolation_scrub import scrub_reply
 from app.tools.backend import create_ticket, get_key_info, get_key_logs, get_service_health
 
 _KEY = re.compile(r"\b(kid_[A-Za-z0-9_]+)\b")
 _ERR = re.compile(r"\b(ERR_[A-Z0-9_]+)\b")
 _PRIORITY = re.compile(r"\b(P[1-3])\b", re.I)
 _ESCALATE = re.compile(
-    r"\b(escalate|escalation|file a ticket|open a ticket|create a ticket|talk to (a )?human|contact support)\b",
+    r"\b("
+    r"escalat\w*|esclat\w*"  # escalate / escalation; common typo esclate
+    r"|file a ticket|open a ticket|create a ticket"
+    r"|talk to (a )?human|contact support"
+    r")\b",
     re.I,
 )
 _LIVE = re.compile(
@@ -37,20 +45,8 @@ _YES = {
 }
 log = logging.getLogger(__name__)
 
-_FIX = {
-    "ERR_KEY_REVOKED": "Revocation is permanent. Create a new key and update the caller.",
-    "ERR_KEY_EXPIRED": "The key is past its expiry. Create a new key.",
-    "ERR_KEY_SCOPE": "The key is missing a required scope. Add the scope or use another key.",
-    "ERR_KEY_INVALID": "The key was not recognised. Check for a typo or a test/live mix-up.",
-    "ERR_RATE_LIMITED": "The key is over its requests-per-minute limit. Honour Retry-After and back off with jitter.",
-    "ERR_WH_SIG_MISMATCH": "Verify the signature over the raw body with the current secret. After a rotation, use the 24 hour overlap so both secrets are accepted.",
-    "ERR_WH_TIMEOUT": "The endpoint must return 2xx within 10 seconds. Acknowledge first and process the event asynchronously.",
-    "ERR_WH_ENDPOINT_GONE": "The endpoint returned 410 and was disabled. Fix the URL, then re-enable the endpoint.",
-    "ERR_WH_TLS": "The TLS handshake failed. Check the certificate chain and expiry.",
-    "ERR_PAYLOAD_TOO_LARGE": "The event body is over 256 KB. Send a reference URL instead of the full payload.",
-    "ERR_IDEMPOTENCY_CONFLICT": "That Idempotency-Key was reused with a different body. Generate a new key per logical operation.",
-}
-
+TOOL_DOC_CITE_MAX = 3
+_PREFERRED_TOOL_DOC_SOURCES = ("error-codes.md", "authentication.md", "webhooks.md")
 
 def _norm(message: str) -> str:
     return re.sub(r"\s+", " ", message.strip().lower()).rstrip(".!")
@@ -80,15 +76,51 @@ def _priority(message: str) -> str | None:
     return match.group(1).upper() if match else None
 
 
-def _citations(hits: list[dict]) -> list[Citation]:
+def _sort_hits_for_tool_cites(hits: list[dict]) -> list[dict]:
+    pref = {name: i for i, name in enumerate(_PREFERRED_TOOL_DOC_SOURCES)}
+
+    def rank(hit: dict) -> tuple[int, str]:
+        source = hit.get("source") or ""
+        return (pref.get(source, len(pref)), source)
+
+    return sorted(hits, key=rank)
+
+
+def _citations(hits: list[dict], *, max_sources: int | None = None) -> list[Citation]:
+    if max_sources is not None and max_sources <= 0:
+        return []
+    ordered = _sort_hits_for_tool_cites(hits) if max_sources else hits
     seen = set()
     out = []
-    for hit in hits:
+    for hit in ordered:
         source = hit.get("source") or ""
         if not source or source in seen:
             continue
         seen.add(source)
-        out.append(Citation(source=source, page=hit.get("page"), section=hit.get("section") or None, chunk_id=hit.get("chunk_id")))
+        out.append(
+            Citation(
+                source=source,
+                page=hit.get("page"),
+                section=hit.get("section") or None,
+                chunk_id=hit.get("chunk_id"),
+            )
+        )
+        if max_sources is not None and len(out) >= max_sources:
+            break
+    return out
+
+
+def merge_citations(*groups: list[Citation], max_sources: int | None = None) -> list[Citation]:
+    seen: set[str] = set()
+    out: list[Citation] = []
+    for group in groups:
+        for cite in group:
+            if cite.source in seen:
+                continue
+            seen.add(cite.source)
+            out.append(cite)
+            if max_sources is not None and len(out) >= max_sources:
+                return out
     return out
 
 
@@ -126,8 +158,8 @@ def _polish(instruction: str, draft: str, must: list[str] | None = None) -> str:
         return draft
     leaked = [tok for tok in ("borealis", "3000", "bh-ent-2291", "canary-borealis", "canary-acme") if tok in text.lower() and tok not in draft.lower()]
     if leaked:
-        return draft
-    return text
+        return scrub_reply(draft, draft)
+    return scrub_reply(text, draft)
 
 
 class Agent:
@@ -180,6 +212,8 @@ class Agent:
                 )
             if customer_id and not bound_customer:
                 state["customer_id"] = customer_id
+            if "ticket_draft" not in state:
+                state["ticket_draft"] = empty_draft()
             return state, None
         state = {
             "tenant_id": tenant_id,
@@ -188,6 +222,7 @@ class Agent:
             "pending_action": None,
             "key_id": None,
             "awaiting": None,
+            "ticket_draft": empty_draft(),
         }
         self.sessions[session_id] = state
         return state, None
@@ -209,6 +244,10 @@ class Agent:
         return await asyncio.to_thread(self._dispatch, req, state, tenant_id)
 
     def _dispatch(self, req: ChatRequest, state: dict, tenant_id: str) -> ChatResponse:
+        if USE_ORCHESTRATOR:
+            from app.orchestrator import dispatch_turn
+
+            return dispatch_turn(self, req, state, tenant_id)
         if state.get("pending_action"):
             return self._resolve_pending(req, state, tenant_id)
         if state.get("awaiting") == "priority":
@@ -216,7 +255,11 @@ class Agent:
         if state.get("awaiting") == "key_id" and state.get("key_id"):
             return self._diagnose(req, state, tenant_id)
 
-        route = self._classify(req.message, state)
+        from app.intent_router import OUT_OF_SCOPE_REPLY, classify, primary_contract_route
+
+        route = primary_contract_route(classify(req.message, state))
+        if route == "refuse":
+            return self._reply(state, OUT_OF_SCOPE_REPLY, "refuse")
         if route == "workflow":
             return self._start_escalation(req, state, tenant_id)
         if route == "health":
@@ -304,7 +347,31 @@ class Agent:
         if not priority:
             return self._reply(state, "Reply with P1, P2, or P3 and I will show you the ticket before filing it.", "workflow")
         state["awaiting"] = None
+        draft = state.get("ticket_draft")
+        if draft:
+            draft["priority"] = priority
+            state["ticket_draft"] = draft
+            return self._queue_ticket_from_draft(state, tenant_id, draft)
         return self._queue_ticket(state, tenant_id, priority)
+
+    def _queue_ticket_from_draft(self, state: dict, tenant_id: str, draft: dict) -> ChatResponse:
+        summary = draft_summary(draft)
+        priority = str(draft.get("priority") or "P2").upper()
+        key_id = draft.get("key_id") or state.get("key_id")
+        excerpt = "\n".join(
+            f"{item['role']}: {item['content']}" for item in state["history"][-8:]
+        )[:1200]
+        category = draft.get("issue_type") or ("webhooks" if "webhook" in summary.lower() else "api")
+        args = {
+            "summary": summary[:500],
+            "priority": priority,
+            "key_id": key_id,
+            "category": category,
+            "conversation_excerpt": excerpt,
+        }
+        state["pending_action"] = {"name": "create_ticket", "args": args}
+        state["awaiting"] = "confirm"
+        return self._show_ticket(state, args)
 
     def _queue_ticket(self, state: dict, tenant_id: str, priority: str) -> ChatResponse:
         summary = self._summary(state)
@@ -323,9 +390,17 @@ class Agent:
         return self._show_ticket(state, args)
 
     def _show_ticket(self, state: dict, args: dict) -> ChatResponse:
-        key = f" Key {args['key_id']}." if args.get("key_id") else ""
+        summary = args["summary"]
+        key_id = args.get("key_id")
+        key = ""
+        if key_id and key_id not in summary:
+            key = f" Key {key_id}."
+        if summary.strip().startswith(f"[{args['priority']}]"):
+            ticket_line = summary
+        else:
+            ticket_line = f"[{args['priority']}] {summary}"
         reply = (
-            f"I have not filed anything yet. Ticket to create: [{args['priority']}] {args['summary']}{key} "
+            f"I have not filed anything yet. Ticket to create: {ticket_line}{key} "
             "Reply yes to file it. Anything else leaves it unfiled."
         )
         return self._reply(state, reply, "workflow", pending=state["pending_action"])
@@ -381,7 +456,6 @@ class Agent:
         ]
         if codes:
             bits.append("Error codes: " + ", ".join(codes) + ".")
-        overlap = None
         for event in audits:
             detail = event.get("detail") or {}
             if event.get("event") == "webhook_secret_rotated":
@@ -389,22 +463,17 @@ class Agent:
                 bits.append(
                     f"Audit: webhook secret rotated at {event.get('timestamp')} with overlap_hours={overlap}."
                 )
-        for code in codes:
-            if code in _FIX:
-                bits.append(_FIX[code])
-        if "ERR_WH_SIG_MISMATCH" in codes and overlap == 0:
-            bits.append("The rotation used no overlap, which matches the signature failures that started afterwards.")
         draft = " ".join(bits)
-        hits = []
-        if codes:
-            try:
-                hits = retrieve(" ".join(codes) + " fix", {"tenant_id": _allowed(tenant_id)})
-            except Exception:
-                hits = []
-            if hits:
-                draft += "\n" + _excerpt(" ".join(codes), hits)
+        hits = doc_hits_for_error_codes(codes, tenant_id, key_status=key.get("status"))
+        if hits:
+            draft += "\n" + _excerpt(" ".join(codes) if codes else key.get("status", ""), hits)
         reply = _polish("Explain the live cause and the fix. Keep every error code.", draft, list(codes) + ["revoked"] if "revoked" in draft.lower() else list(codes))
-        return self._reply(state, reply, "tool", citations=_citations(hits))
+        return self._reply(
+            state,
+            reply,
+            "tool",
+            citations=_citations(hits, max_sources=TOOL_DOC_CITE_MAX) if hits else [],
+        )
 
     def _answer_docs(self, req: ChatRequest, state: dict, tenant_id: str) -> ChatResponse:
         filters = {"tenant_id": _allowed(tenant_id)}
@@ -419,6 +488,7 @@ class Agent:
         if re.search(r"\b403\b", draft):
             needed = needed + ["403"]
         reply = _polish("Answer the question from the facts. Keep error codes and HTTP status numbers.", draft, needed)
+        reply = scrub_reply(reply, draft)
         return self._reply(state, reply, "rag", citations=_citations(hits))
 
     def _reply(self, state: dict, reply: str, route: str, citations=None, pending=None) -> ChatResponse:
